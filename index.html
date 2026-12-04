@@ -1,0 +1,60 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mark O'Neil Books</title>
+</head>
+<body style="background:#101c30;color:white;text-align:center;font-family:Arial;padding:40px;">
+
+<h2>Mark O'Neil Books</h2>
+<p>Taking you to Amazon.ca...</p>
+
+<script>
+const tracker = "https://script.google.com/macros/s/AKfycbyo2HPFqmshzvqAtBo7mT7o7ei_v1Ku-P_JJYf6gVc-8KDpC6EYHqNH77dM3rxPX2Q/exec";
+
+const base = "https://www.amazon.ca/dp/B0HRSDX2MQ";
+
+const tags = {
+    UBER: "4DE51AA3996829CE86923C01846874A0",
+    BATH: "9A6A951E21D7100BDF09EA83988EB02E",
+    BUS: "69D6554C861F129421D7D3CEB3A4D485"
+};
+
+const id = (new URLSearchParams(window.location.search)
+    .get("id") || "").toUpperCase();
+
+const category = id.split("-")[0];
+const tag = tags[category];
+
+const destination = tag
+    ? base + "?maas=maas_adg_" + tag +
+      "_afap_abs&ref_=aa_maas&tag=maas"
+    : base;
+
+async function redirect() {
+    try {
+        if (tag && /^[A-Z]+-\d{3}$/.test(id)) {
+            await Promise.race([
+                fetch(tracker + "?id=" + encodeURIComponent(id), {
+                    mode: "no-cors",
+                    credentials: "omit",
+                    keepalive: true,
+                    cache: "no-store"
+                }),
+                new Promise(resolve => setTimeout(resolve, 2000))
+            ]);
+        }
+    } catch (error) {
+        console.log("Tracking unavailable");
+    } finally {
+        window.location.replace(destination);
+    }
+}
+
+redirect();
+</script>
+
+</body>
+</html>
